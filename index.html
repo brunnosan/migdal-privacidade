@@ -9,13 +9,29 @@
      e a oliveira clara dos botões. */
   @font-face { font-family: "Cinzel"; src: url("fontes/Cinzel.ttf") format("truetype"); font-weight: 400 900; }
   @font-face { font-family: "Alegreya"; src: url("fontes/Alegreya.ttf") format("truetype"); font-weight: 400 900; }
-  html { background: #1d140c url("madeira/tabuas.jpg") repeat; background-size: 512px; }
-  body { margin: 0; padding: 2rem 1rem 4rem; font-family: "Alegreya", Georgia, serif; font-size: 1.12rem; line-height: 1.6;
+  /* o fundo é a cena da abertura do jogo partida ao meio por trás do texto: Davi inteiro à esquerda e Golias inteiro à
+     direita, os dois na mesma escala, cortados da mesma imagem no ponto entre eles, e com o chão na mesma linha, para a cena seguir de um lado ao outro; a altura é a da
+     janela, ou menor quando a faixa ao lado do texto é estreita demais para Golias caber, e então o alto se funde na cor do
+     céu de cada lado. Em elementos fixos, e não no `background-attachment: fixed`, que o Safari do iPhone ignora */
+  :root { --faixa: calc(50vw - 25rem); --altura: min(100vh, calc(var(--faixa) * 1284 / 700)); }
+  html { background: #3a2a18; }
+  body::before, body::after { content: ""; position: fixed; bottom: 0; height: 100vh; width: max(0px, var(--faixa)); z-index: -1; }
+  body::before { left: 0;
+    background: linear-gradient(#58461f, rgba(88,70,31,0)) 0 calc(100vh - var(--altura)) / 100% calc(var(--altura) * .15) no-repeat,
+                url("cena.jpg") calc(var(--faixa) - var(--altura) * 1745 / 1284) bottom / auto var(--altura) no-repeat, #58461f; }
+  body::after { right: 0;
+    background: linear-gradient(#855c35, rgba(133,92,53,0)) 0 calc(100vh - var(--altura)) / 100% calc(var(--altura) * .15) no-repeat,
+                url("cena.jpg") calc(var(--altura) * -1745 / 1284) bottom / auto var(--altura) no-repeat, #855c35; }
+  body { margin: 0; padding: 0 1rem 4rem; font-family: "Alegreya", Georgia, serif; font-size: 1.12rem; line-height: 1.6;
          color: #f1e6d0; }
-  .painel { max-width: 46rem; margin: 0 auto; padding: 2rem 2.2rem 2.5rem; border-radius: 6px;
-            background: linear-gradient(rgba(26,17,10,.86), rgba(26,17,10,.86)), url("madeira/tabuas.jpg");
-            background-size: auto, 512px; border: 3px solid #4a3220;
+  .painel { box-sizing: border-box; max-width: 50rem; margin: 0 auto; padding: 0 2.2rem 2.5rem; border-radius: 0 0 6px 6px;
+            background: linear-gradient(rgba(26,17,10,.9), rgba(26,17,10,.9)), url("madeira/tabuas.jpg");
+            background-size: auto, 512px; border: 3px solid #4a3220; border-top: 0;
             box-shadow: 0 10px 30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(224,180,90,.25); }
+  /* o nome do jogo e as abas ficam presos no alto enquanto a página rola */
+  header { position: sticky; top: 0; z-index: 1; margin: 0 -2.2rem; padding: 1.2rem 2.2rem .6rem;
+           background: linear-gradient(rgba(20,13,7,.94), rgba(20,13,7,.94)), url("madeira/tabuas.jpg"); background-size: auto, 512px;
+           border-bottom: 1px solid rgba(224,180,90,.4); box-shadow: 0 6px 12px rgba(0,0,0,.45); }
   h1, h2, h3 { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: .04em; }
   h1 { font-size: 2.3rem; margin: 0; text-align: center; line-height: 1.2;
        background: linear-gradient(#f3d58a, #c8963e 55%, #8a5d22); -webkit-background-clip: text; background-clip: text;
@@ -23,30 +39,38 @@
   .subtitulo { text-align: center; font-family: "Cinzel", Georgia, serif; color: #e0c27a; letter-spacing: .08em; margin: .2rem 0 0; }
   h2 { font-size: 1.45rem; color: #e8c46e; margin-top: 2.4rem; padding-bottom: .3rem; border-bottom: 1px solid rgba(224,180,90,.4); }
   h3 { font-size: 1.08rem; color: #e8c46e; margin-top: 1.6rem; }
-  nav { text-align: center; margin: 1.4rem 0 .5rem; }
+  nav { text-align: center; margin: .9rem 0 0; }
   nav a { display: inline-block; margin: .3rem .4rem; padding: .35rem 1.1rem; border-radius: 4px; text-decoration: none;
           font-family: "Alegreya", Georgia, serif; font-weight: 700; color: #2b1a0c;
           background: linear-gradient(rgba(255,240,215,.25), rgba(255,240,215,.25)), url("madeira/oliveira.jpg");
           background-size: auto, 256px; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+  /* a aba da língua aberta fica afundada e dourada; sem script, as três línguas aparecem uma abaixo da outra */
+  nav a.aberta { color: #f3d58a; background: #2b1a0c; box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 0 0 1px rgba(224,180,90,.5); }
+  .abas section { display: none; }
+  .abas section.aberta { display: block; }
   a { color: #f0c873; }
   .data { color: #cdb995; font-style: italic; }
   section { margin-bottom: 1rem; }
   footer { max-width: 46rem; margin: 1.5rem auto 0; text-align: center; font-size: .9rem; color: #d9c6a3; }
   footer a { color: #f0c873; }
-  @media (max-width: 600px) { .painel { padding: 1.4rem 1.1rem 2rem; } h1 { font-size: 1.8rem; } }
+  footer { text-shadow: 0 1px 3px #000; }
+  @media (max-width: 600px) { .painel { padding: 0 1.1rem 2rem; } header { margin: 0 -1.1rem; padding: .8rem 1.1rem .5rem; }
+                              h1 { font-size: 1.8rem; } }
 </style>
 </head>
 <body>
 <div class="painel">
 
+<header>
 <h1>MIGDAL</h1>
 <p class="subtitulo">A jornada de um rei</p>
-<nav><a href="#pt">Português</a><a href="#en">English</a><a href="#es">Español</a></nav>
+<nav><a href="#lingua-pt">Português</a><a href="#lingua-en">English</a><a href="#lingua-es">Español</a></nav>
+</header>
 
 <!-- ======================= PORTUGUÊS ======================= -->
-<section id="pt" lang="pt-BR">
+<section id="lingua-pt" lang="pt-BR">
 <h2>Política de privacidade</h2>
-<p class="data">Versão de 2026-12-14 (15:00 -03).</p>
+<p class="data">Versão de 2026-12-14 (15:55 -03).</p>
 
 <p>O Migdal é um jogo de estratégia sobre a defesa do território de Israel, a partir da história de Davi. Esta política explica
 quais informações o jogo usa, onde elas ficam e como você fala conosco. O responsável pelo jogo e por esta política é Brunno Santiago,
@@ -68,7 +92,7 @@ data e a hora, a língua do jogo, o nível e o estado da bateria, a economia de 
 técnicos da partida. Nenhum dado pessoal entra nele: nome, e-mail, contatos, localização, fotos e identificadores do aparelho
 ficam de fora.</p>
 <p>O arquivo só sai do aparelho quando você escolhe, no menu de compartilhar do sistema, para onde mandá-lo (por exemplo, o
-WhatsApp ou o e-mail). Você pode cancelar a qualquer momento. O que recebemos serve apenas para encontrar e corrigir defeitos
+WhatsApp ou o e-mail). Você pode cancelar a qualquer momento. O botão existe só nas versões de teste do jogo, e sai na versão definitiva. O que recebemos serve apenas para encontrar e corrigir defeitos
 do jogo, e apagamos o relatório quando o defeito estiver corrigido, em até 90 dias depois de recebido. O aplicativo que você
 escolher para o envio segue a política de privacidade dele.</p>
 
@@ -85,14 +109,24 @@ por ele. Recomendamos que a criança envie o relatório de defeito junto com um 
 <p>Pela Lei Geral de Proteção de Dados (Lei 13.709/2018) e por leis semelhantes de outros países, você pode perguntar se temos
 algum relatório enviado por você e pedir que ele seja apagado. Basta escrever para <a href="mailto:brunnosan@gmail.com">brunnosan@gmail.com</a>.</p>
 
+<h3>Como pedir a exclusão dos seus dados</h3>
+<p>Para apagar um relatório de defeito que você enviou do Migdal:</p>
+<ol>
+<li>escreva para <a href="mailto:brunnosan@gmail.com">brunnosan@gmail.com</a>, com o assunto "Exclusão de dados – Migdal";</li>
+<li>diga a data aproximada do envio e por onde o mandou (WhatsApp ou e-mail);</li>
+<li>em até 30 dias você recebe a confirmação de que o relatório foi apagado.</li>
+</ol>
+<p>Apagamos o relatório inteiro, com tudo o que ele contém, e nada fica guardado depois. Mesmo sem pedido, nenhum relatório
+passa de 90 dias. O que fica no seu aparelho você apaga desinstalando o jogo.</p>
+
 <h3>Mudanças nesta política</h3>
 <p>Se o jogo passar a usar alguma informação nova, esta página muda antes, com a data da nova versão no alto.</p>
 </section>
 
 <!-- ======================= ENGLISH ======================= -->
-<section id="en" lang="en">
+<section id="lingua-en" lang="en">
 <h2>Privacy policy</h2>
-<p class="data">Version of 2026-12-14 (15:00 -03).</p>
+<p class="data">Version of 2026-12-14 (15:55 -03).</p>
 
 <p>Migdal is a strategy game about the defense of the land of Israel, based on the story of David. This policy explains what
 information the game uses, where it stays and how to reach us. The person responsible for the game and for this policy is
@@ -114,7 +148,7 @@ model, the date and time, the game language, the battery level and charging stat
 the technical records of the match. No personal data goes into it: name, email, contacts, location, photos and device
 identifiers are left out.</p>
 <p>The file leaves the device only when you choose, in the system share menu, where to send it (for example, WhatsApp or email).
-You can cancel at any time. What we receive is used only to find and fix bugs in the game, and we delete the report once the bug
+You can cancel at any time. The button exists only in the game's test versions, and is removed in the final version. What we receive is used only to find and fix bugs in the game, and we delete the report once the bug
 is fixed, within 90 days of receiving it. The app you choose for sending follows its own privacy policy.</p>
 
 <h3>The app stores</h3>
@@ -130,14 +164,24 @@ recommend that children send a bug report together with a responsible adult.</p>
 <p>Under Brazil's General Data Protection Law (Law 13,709/2018) and similar laws in other countries, you may ask whether we hold
 any report sent by you and request its deletion. Just write to <a href="mailto:brunnosan@gmail.com">brunnosan@gmail.com</a>.</p>
 
+<h3>How to request deletion of your data</h3>
+<p>To delete a bug report you sent from Migdal:</p>
+<ol>
+<li>write to <a href="mailto:brunnosan@gmail.com">brunnosan@gmail.com</a>, with the subject "Data deletion – Migdal";</li>
+<li>tell us the approximate date it was sent and how (WhatsApp or email);</li>
+<li>within 30 days you receive confirmation that the report was deleted.</li>
+</ol>
+<p>We delete the whole report, with everything it contains, and nothing is kept afterwards. Even without a request, no report is
+kept beyond 90 days. What stays on your device you delete by uninstalling the game.</p>
+
 <h3>Changes to this policy</h3>
 <p>If the game starts using any new information, this page changes first, with the date of the new version at the top.</p>
 </section>
 
 <!-- ======================= ESPAÑOL ======================= -->
-<section id="es" lang="es">
+<section id="lingua-es" lang="es">
 <h2>Política de privacidad</h2>
-<p class="data">Versión del 2026-12-14 (15:00 -03).</p>
+<p class="data">Versión del 2026-12-14 (15:55 -03).</p>
 
 <p>Migdal es un juego de estrategia sobre la defensa del territorio de Israel, a partir de la historia de David. Esta política
 explica qué información usa el juego, dónde se guarda y cómo comunicarse con nosotros. El responsable del juego y de esta
@@ -159,7 +203,7 @@ dispositivo, la fecha y la hora, el idioma del juego, el nivel y el estado de la
 del dispositivo y los registros técnicos de la partida. Ningún dato personal entra en él: nombre, correo, contactos, ubicación,
 fotos e identificadores del dispositivo quedan fuera.</p>
 <p>El archivo solo sale del dispositivo cuando eliges, en el menú de compartir del sistema, adónde enviarlo (por ejemplo,
-WhatsApp o el correo). Puedes cancelar en cualquier momento. Lo que recibimos sirve solo para encontrar y corregir errores del
+WhatsApp o el correo). Puedes cancelar en cualquier momento. El botón existe solo en las versiones de prueba del juego, y sale en la versión definitiva. Lo que recibimos sirve solo para encontrar y corregir errores del
 juego, y borramos el informe cuando el error está corregido, como máximo 90 días después de recibirlo. La aplicación que elijas
 para el envío sigue su propia política de privacidad.</p>
 
@@ -176,6 +220,16 @@ Recomendamos que el niño envíe el informe de errores junto con un adulto respo
 <p>Según la Ley General de Protección de Datos de Brasil (Ley 13.709/2018) y leyes similares de otros países, puedes preguntar si
 tenemos algún informe enviado por ti y pedir que se borre. Basta escribir a <a href="mailto:brunnosan@gmail.com">brunnosan@gmail.com</a>.</p>
 
+<h3>Cómo pedir que se borren tus datos</h3>
+<p>Para borrar un informe de errores que enviaste desde Migdal:</p>
+<ol>
+<li>escribe a <a href="mailto:brunnosan@gmail.com">brunnosan@gmail.com</a>, con el asunto "Borrado de datos – Migdal";</li>
+<li>indica la fecha aproximada del envío y por dónde lo mandaste (WhatsApp o correo);</li>
+<li>en un plazo de 30 días recibes la confirmación de que el informe fue borrado.</li>
+</ol>
+<p>Borramos el informe completo, con todo lo que contiene, y nada queda guardado después. Aun sin pedido, ningún informe pasa
+de 90 días. Lo que queda en tu dispositivo lo borras desinstalando el juego.</p>
+
 <h3>Cambios en esta política</h3>
 <p>Si el juego empieza a usar alguna información nueva, esta página cambia antes, con la fecha de la nueva versión arriba.</p>
 </section>
@@ -183,5 +237,41 @@ tenemos algún informe enviado por ti y pedir que se borre. Basta escribir a <a 
 </div>
 <footer>Fontes Cinzel e Alegreya, sob a SIL Open Font License 1.1 (<a href="fontes/OFL-Cinzel.txt">Cinzel</a>,
 <a href="fontes/OFL-Alegreya.txt">Alegreya</a>). Madeiras: Poly Haven (CC0).</footer>
+<script>
+// Mostra uma língua por vez: a do endereço (#pt, #en, #es), senão a do navegador, senão o inglês. Nada sai do aparelho.
+(function () {
+  var linguas = ["pt", "en", "es"];
+  function escolhida() {
+    var pedida = location.hash.slice(1);
+    if (linguas.indexOf(pedida) >= 0) return pedida;
+    var doNavegador = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < doNavegador.length; i++) {
+      var codigo = String(doNavegador[i]).slice(0, 2).toLowerCase();
+      if (linguas.indexOf(codigo) >= 0) return codigo;
+    }
+    return "en";
+  }
+  function abrir(lingua) {
+    linguas.forEach(function (outra) {
+      document.getElementById("lingua-" + outra).classList.toggle("aberta", outra === lingua);
+      document.querySelector('nav a[href="#lingua-' + outra + '"]').classList.toggle("aberta", outra === lingua);
+    });
+    document.documentElement.lang = lingua === "pt" ? "pt-BR" : lingua;
+  }
+  document.documentElement.classList.add("abas");
+  abrir(escolhida());
+  // as seções se chamam lingua-pt, lingua-en e lingua-es, para o endereço com #pt, #en ou #es não pular para o meio da página;
+  // a aba troca a língua sem pular, e o endereço guarda a escolha para quem copiar o link
+  document.querySelectorAll("nav a").forEach(function (aba) {
+    aba.addEventListener("click", function (evento) {
+      evento.preventDefault();
+      var lingua = aba.getAttribute("href").slice(-2);
+      history.replaceState(null, "", "#" + lingua);
+      abrir(lingua);
+      window.scrollTo(0, 0);
+    });
+  });
+})();
+</script>
 </body>
 </html>
