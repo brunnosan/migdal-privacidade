@@ -44,8 +44,12 @@
           font-family: "Alegreya", Georgia, serif; font-weight: 700; color: #2b1a0c;
           background: linear-gradient(rgba(255,240,215,.25), rgba(255,240,215,.25)), url("madeira/oliveira.jpg");
           background-size: auto, 256px; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
-  /* a aba da língua aberta fica afundada e dourada; sem script, as três línguas aparecem uma abaixo da outra */
-  nav a.aberta { color: #f3d58a; background: #2b1a0c; box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 0 0 1px rgba(224,180,90,.5); }
+  /* como no jogo: uma tabuinha de oliveira no canto de cima à direita, com a sigla da língua queimada; cada toque passa à
+     seguinte (PT, EN, ES). Sem script, as três línguas aparecem uma abaixo da outra, com os três links */
+  header { position: relative; }
+  .abas nav { position: absolute; top: .9rem; right: 1.1rem; margin: 0; }
+  nav a.tabuinha { min-width: 3.6rem; margin: 0; padding: .3rem 0; text-align: center; font-family: "Cinzel", Georgia, serif;
+                   font-size: 1.05rem; letter-spacing: .06em; color: #3a2208; }
   .abas section { display: none; }
   .abas section.aberta { display: block; }
   a { color: #f0c873; }
@@ -54,6 +58,12 @@
   footer { max-width: 46rem; margin: 1.5rem auto 0; text-align: center; font-size: .9rem; color: #d9c6a3; }
   footer a { color: #f0c873; }
   footer { text-shadow: 0 1px 3px #000; }
+  /* celular deitado: a janela é baixa e larga, e a faixa de cada lado, que seria de 50vw - 25rem, ficava estreita e o Davi
+     minúsculo; a faixa passa a ter a largura que o Davi inteiro pede na altura da janela (no máximo 28vw), e o texto cede o resto */
+  @media (max-height: 600px) and (orientation: landscape) {
+    :root { --faixa: min(calc(100vh * 700 / 1284), 28vw); }
+    .painel { max-width: calc(100vw - 2 * var(--faixa) - 2rem); }
+  }
   @media (max-width: 600px) { .painel { padding: 0 1.1rem 2rem; } header { margin: 0 -1.1rem; padding: .8rem 1.1rem .5rem; }
                               h1 { font-size: 1.8rem; } }
 </style>
@@ -251,25 +261,34 @@ de 90 días. Lo que queda en tu dispositivo lo borras desinstalando el juego.</p
     }
     return "en";
   }
+  var atual = escolhida();
+  var tabuinha = document.createElement("a");
+  tabuinha.className = "tabuinha";
+  tabuinha.setAttribute("role", "button");
+  tabuinha.setAttribute("aria-label", "PT · EN · ES");
   function abrir(lingua) {
+    atual = lingua;
     linguas.forEach(function (outra) {
       document.getElementById("lingua-" + outra).classList.toggle("aberta", outra === lingua);
-      document.querySelector('nav a[href="#lingua-' + outra + '"]').classList.toggle("aberta", outra === lingua);
     });
+    tabuinha.textContent = lingua.toUpperCase();
+    tabuinha.href = "#" + lingua;
     document.documentElement.lang = lingua === "pt" ? "pt-BR" : lingua;
   }
   document.documentElement.classList.add("abas");
-  abrir(escolhida());
+  // os três links do HTML valem sem script; com ele, uma tabuinha só toma o lugar deles
+  var nav = document.querySelector("nav");
+  nav.textContent = "";
+  nav.appendChild(tabuinha);
+  abrir(atual);
   // as seções se chamam lingua-pt, lingua-en e lingua-es, para o endereço com #pt, #en ou #es não pular para o meio da página;
-  // a aba troca a língua sem pular, e o endereço guarda a escolha para quem copiar o link
-  document.querySelectorAll("nav a").forEach(function (aba) {
-    aba.addEventListener("click", function (evento) {
-      evento.preventDefault();
-      var lingua = aba.getAttribute("href").slice(-2);
-      history.replaceState(null, "", "#" + lingua);
-      abrir(lingua);
-      window.scrollTo(0, 0);
-    });
+  // a tabuinha passa à língua seguinte sem pular, e o endereço guarda a escolha para quem copiar o link
+  tabuinha.addEventListener("click", function (evento) {
+    evento.preventDefault();
+    var proxima = linguas[(linguas.indexOf(atual) + 1) % linguas.length];
+    history.replaceState(null, "", "#" + proxima);
+    abrir(proxima);
+    window.scrollTo(0, 0);
   });
 })();
 </script>
